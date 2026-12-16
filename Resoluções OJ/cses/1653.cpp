@@ -31,25 +31,9 @@ Problem: Elevator Rides
 Link: https://cses.fi/problemset/task/1653
 */
  
-int n, x, w[1<<5];
-ii memo[1<<20], ans;
+int n, x, w[1<<5], tot, r, p;
+vii dp;
 
-ii f(int vis){
-    ii ans = {INF,INF};
-
-    if (vis==0) return ii({1,0});
-
-    if (memo[vis].fs!=INF) return memo[vis];
-
-    for (int i=0; i<n; ++i){
-        if (vis & (1<<i)){
-            ii sub = f(vis^(1<<i));
-            ans = min(ans, (sub.sc + w[i] <= x ? ii({sub.fs, sub.sc + w[i]}) : ii({sub.fs+1, w[i]})));
-        }
-    }
-
-    return memo[vis] = ans;
-}
 
 int main(){_
     cin >> n >> x;
@@ -57,13 +41,32 @@ int main(){_
         cin >> w[i];
     }
 
-    for (int mask = 0; mask<(1<<n); ++mask){
-        memo[mask] = {INF,INF};
+    tot = 1<<n;
+
+    dp.assign(tot, {n+1,0});
+
+    dp[0] = {1,0};
+
+    for (int m = 1; m < tot; ++m){
+        for (int i=0; i<n; ++i){
+            if ((1<<i) & m){
+                auto [r, p] = dp[m^(1<<i)];
+
+                if (p + w[i] > x) {
+                    ++r;
+                    p = w[i];
+                }
+                else {
+                    p += w[i];
+                }
+
+                dp[m] = min(dp[m], {r, p});
+            }
+        }
     }
 
     
-    ans = f((1<<n)-1);
-    cout << ans.fs << endl;
+    cout << dp[tot-1].fs << endl;
     
     return 0;
 }
